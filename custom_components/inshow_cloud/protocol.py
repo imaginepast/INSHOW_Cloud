@@ -149,9 +149,7 @@ def parse_zones(zones: list[dict[str, Any]]) -> tuple[dict[str, dict[str, Any]],
         devices[controller_id] = {
             "room": group_name,
             "current_temp": float_or_none(item.get("currentTemp")),
-            # While a controller is away the server's targetTemp is not necessarily the
-            # setpoint the controller restores when away mode ends, so it is unknown.
-            "target_temp": None if away else float_or_none(item.get("targetTemp")),
+            "target_temp": float_or_none(item.get("targetTemp")),
             "relay_on": bool_or_none(item.get("relayOn")),
             "away_mode": away,
         }

@@ -18,6 +18,7 @@ from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
     HomeAssistantError,
+    ServiceValidationError,
 )
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -253,7 +254,11 @@ class InShowCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             )
 
     async def async_set_target_temperature(self, controller_id: str, value: float) -> None:
-        """Publish a new target temperature."""
+        """Publish a new target temperature (the controller refuses it while away)."""
+        if self.devices[controller_id].get("away_mode") is True:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="away_mode_locked"
+            )
         self._publish_command(controller_id, "TEMPTARGETSET", f"{value:g}")
         self._set_pending(controller_id, "target_temp", value)
 

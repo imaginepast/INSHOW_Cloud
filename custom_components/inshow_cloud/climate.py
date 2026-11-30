@@ -84,10 +84,6 @@ class InShowClimate(InShowEntity, ClimateEntity):
         temperature = kwargs.get(ATTR_TEMPERATURE)
         if temperature is None:
             return
-        if self._away:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="away_mode_locked"
-            )
         await self.coordinator.async_set_target_temperature(
             self.controller_id, float(temperature)
         )
